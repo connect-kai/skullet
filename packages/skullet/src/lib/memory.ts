@@ -26,8 +26,8 @@ export class Memory {
   // follows a sign-out, for the tree that was signed in when it ran) can tell it's stale.
   private epoch = currentEpoch();
   private timer: ReturnType<typeof setTimeout> | undefined;
-  private mutations: MutationObserver;
-  private resize: ResizeObserver | null;
+  private mutations: MutationObserver | null = null;
+  private resize: ResizeObserver | null = null;
   private untrack: () => void;
 
   constructor(
@@ -41,6 +41,8 @@ export class Memory {
       : () => {};
 
     if (isDev || debugging(element)) this.check();
+    // Remembering nothing, there's nothing to follow
+    if (options.remember === false) return;
     this.save();
 
     this.mutations = new MutationObserver(this.schedule);
@@ -146,7 +148,7 @@ export class Memory {
   destroy() {
     this.save();
     clearTimeout(this.timer);
-    this.mutations.disconnect();
+    this.mutations?.disconnect();
     this.resize?.disconnect();
     this.element.removeEventListener("load", this.schedule, true);
     this.untrack();

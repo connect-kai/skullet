@@ -18,6 +18,14 @@ export function currentEpoch() {
   return epoch;
 }
 
+// Off by default: a shape lasts as long as the page unless the app asks for the next visit too
+let persist = false;
+
+/** Keeps remembered shapes in `localStorage` too, so the first load of a later visit has one. Only for pages no one else signs in on, and only with `forgetShapes()` on sign-out. */
+export function persistShapes(on: boolean) {
+  persist = on;
+}
+
 /** Registers a save for content on screen under `key`; returns its unregister. */
 export function trackShape(key: string, save: () => void) {
   if (!shown.has(key)) shown.set(key, new Set());
@@ -31,6 +39,7 @@ export function flushShapes(key: string) {
 }
 
 function read(): Stored {
+  if (!persist) return {};
   try {
     const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null");
     return parsed?.v === VERSION ? parsed.shapes : {};
@@ -50,6 +59,7 @@ function write(shapes: Stored) {
 export function rememberShape(key: string, element: HTMLElement) {
   session.set(key, serialize(element, false));
 
+  if (!persist) return;
   const html = serialize(element, true);
   if (html.length > MAX_LENGTH) return;
 
