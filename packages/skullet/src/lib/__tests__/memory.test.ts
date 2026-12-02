@@ -48,4 +48,12 @@ describe("Memory", () => {
     expect(recallShape("profile")).not.toBeNull();
     memory.destroy();
   });
+
+  it("saves again after forgetting this visit only", () => {
+    const memory = new Memory(mount(`<p>Ada</p>`), { id: "profile" });
+    forgetShapes({ persisted: false });
+    memory.save();
+    expect(recallShape("profile")).not.toBeNull();
+    memory.destroy();
+  });
 });
