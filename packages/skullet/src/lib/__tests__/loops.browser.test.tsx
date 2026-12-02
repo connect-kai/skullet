@@ -72,18 +72,17 @@ describe("looping animations", () => {
     },
   );
 
-  it("stop on bones dropped by a re-measure, and only those", async () => {
+  it("stay one per skeleton as a re-measure drops bones", async () => {
     const root = stage();
     const reveal = new Reveal(root);
     reveal.load(html(LINES));
     const before = bonesIn(root).length;
+    expect(running()).toHaveLength(1);
 
     root.querySelector("[skullet-ghost] p:last-child")!.remove();
     await expect.poll(() => bonesIn(root).length).toBeLessThan(before);
 
-    await expect
-      .poll(() => running().length, { timeout: 3000 })
-      .toBe(bonesIn(root).length);
+    expect(running()).toHaveLength(1);
     reveal.destroy();
   });
 
